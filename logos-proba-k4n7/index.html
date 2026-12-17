@@ -46,7 +46,7 @@ button,input{font:inherit}.hidden{display:none!important}
 </section>
 
 <section id="units" class="card hidden">
-  <div class="head"><div><h2>Наставне целине</h2><div class="small">6 целина · 40 пробних лекција</div></div><button class="btn secondary" data-home>🏠 Почетак</button></div>
+  <div class="head"><div><h2>Наставне целине</h2><div class="small">6 целина · 45 пробних лекција</div></div><button class="btn secondary" data-home>🏠 Почетак</button></div>
   <div id="unitGrid" class="grid"></div>
 </section>
 
@@ -88,8 +88,18 @@ const units=[
  {id:'u2',emo:'📏',title:'2. Линије и мерење',desc:'Дуж, права, изломљена линија и мере дужине.',lessons:[
   ['Дуж и права','length'],['Мерење у центиметрима','cm'],['Метар и центиметар','mcm'],['Изломљена линија','poly'],['Обим једноставне фигуре','perim'],['Вежбање мерења','measureMix']
  ]},
- {id:'u3',emo:'✖️',title:'3. Множење',desc:'Сабирање једнаких сабирака и таблица множења.',lessons:[
-  ['Шта је множење?','mulIntro'],['Множимо са 2','mul2'],['Множимо са 5','mul5'],['Множимо са 10','mul10'],['Множимо са 3 и 4','mul34'],['Таблица множења — мешовито','mulMix']
+ {id:'u3',emo:'✖️',title:'3. Множење до 50',desc:'Разумемо једнаке групе, па постепено учимо таблицу множења до производа 50.',lessons:[
+  ['Шта је множење?','mulIntro','Множење је <b>краћи запис сабирања једнаких сабирака</b>. На пример: 3 × 4 значи 4 + 4 + 4 = 12.'],
+  ['Таблица броја 2','mul2','Замисли парове. Бројеви иду: <b>2, 4, 6, 8, 10...</b> Сваки следећи резултат је већи за 2.'],
+  ['Таблица броја 5','mul5','Резултати се завршавају на <b>0 или 5</b>: 5, 10, 15, 20...'],
+  ['Таблица броја 10 — до 50','mul10','Код множења са 10 до 50 добијамо <b>10, 20, 30, 40, 50</b>.'],
+  ['Таблица броја 3','mul3','Крећи од познатог резултата и сваки пут додај још <b>3</b>.'],
+  ['Таблица броја 4','mul4','Можеш мислити: <b>4 × n = 2 × n + 2 × n</b>. Два пута удвостручи.'],
+  ['Таблице 6 и 7 — до 50','mul67','Вежбамо само производе до 50. Ако запнеш, додај још једну групу од 6 или 7.'],
+  ['Таблице 8 и 9 — до 50','mul89','За 8 и 9 вежбамо производе до 50. Ослањај се на већ познате резултате.'],
+  ['Обрни чиниоце','mulTurn','Редослед чинилаца не мења производ: <b>3 × 7 = 7 × 3</b>.'],
+  ['Пронађи непознати чинилац','mulMissing','Размишљај обрнуто: ако је 6 × □ = 30, који број недостаје?'],
+  ['Мешовита таблица — до 50','mulMix50','Све научене таблице се мешају, али је сваки производ <b>највише 50</b>.']
  ]},
  {id:'u4',emo:'➗',title:'4. Дељење и разломци',desc:'Дељење на једнаке делове и део целине.',lessons:[
   ['Шта је дељење?','divIntro'],['Дељење са 2 и 5','div25'],['Дељење са 3 и 4','div34'],['Веза множења и дељења','fact'],['Половина, трећина и четвртина','frac']
@@ -136,6 +146,13 @@ const romanCorrectSets=[
  [99,'XCIX',['XCIX','IC','LXXXXVIIII']]
 ];
 
+function mulFactorLimit(a){return Math.max(1,Math.min(10,Math.floor(50/a)))}
+function mulPairUpTo50(minA=2,maxA=10){
+ let a,b;
+ do{a=r(minA,maxA);b=r(1,mulFactorLimit(a))}while(a*b>50);
+ return[a,b];
+}
+function repeatedAdd(n,count){return Array.from({length:count},()=>n).join(' + ')}
 function gen(type){
  let a,b,ans,text,ctx='',vertical=false,op='';
  switch(type){
@@ -155,12 +172,38 @@ function gen(type){
   case'poly':a=r(2,15);b=r(2,15);let c=r(2,15);ans=a+b+c;text=a+' cm + '+b+' cm + '+c+' cm';ctx='Дужина изломљене линије је збир свих њених делова.';break;
   case'perim':a=r(2,12);b=r(2,12);ans=2*(a+b);text='Правоугаоник: '+a+' cm и '+b+' cm';ctx='Колики је обим?';break;
   case'measureMix':return gen(pick(['length','cm','mcm','poly','perim']));
-  case'mulIntro':a=r(2,5);b=r(2,5);ans=a*b;text=a+' × '+b+' = ?';ctx='Множење је сабирање једнаких сабирака.';break;
-  case'mul2':a=2;b=r(1,10);ans=a*b;text=a+' × '+b+' = ?';break;
-  case'mul5':a=5;b=r(1,10);ans=a*b;text=a+' × '+b+' = ?';break;
-  case'mul10':a=10;b=r(1,9);ans=a*b;text=a+' × '+b+' = ?';break;
-  case'mul34':a=pick([3,4]);b=r(1,10);ans=a*b;text=a+' × '+b+' = ?';break;
-  case'mulMix':a=r(2,10);b=r(1,10);ans=a*b;text=a+' × '+b+' = ?';break;
+  case'mulIntro':{
+    a=r(2,5);b=r(2,Math.min(6,mulFactorLimit(a)));ans=a*b;
+    text=a+' × '+b+' = ?';
+    ctx=a+' једнаке групе по '+b+':  '+repeatedAdd(b,a)+' = ?';
+    break;
+  }
+  case'mul2':a=2;b=r(1,mulFactorLimit(a));ans=a*b;text='2 × '+b+' = ?';ctx='Број '+b+' узимамо 2 пута: '+b+' + '+b+'.';break;
+  case'mul5':a=5;b=r(1,mulFactorLimit(a));ans=a*b;text='5 × '+b+' = ?';ctx='Подсети се низа 5, 10, 15, 20...';break;
+  case'mul10':a=10;b=r(1,5);ans=a*b;text='10 × '+b+' = ?';ctx='Производ остаје до 50.';break;
+  case'mul3':a=3;b=r(1,mulFactorLimit(a));ans=a*b;text='3 × '+b+' = ?';ctx='Ако треба, броји по 3.';break;
+  case'mul4':a=4;b=r(1,mulFactorLimit(a));ans=a*b;text='4 × '+b+' = ?';ctx='Можеш два пута да удвостручиш '+b+'.';break;
+  case'mul67':a=pick([6,7]);b=r(1,mulFactorLimit(a));ans=a*b;text=a+' × '+b+' = ?';ctx='Производ је највише 50.';break;
+  case'mul89':a=pick([8,9]);b=r(1,mulFactorLimit(a));ans=a*b;text=a+' × '+b+' = ?';ctx='Производ је највише 50.';break;
+  case'mulTurn':{
+    [a,b]=mulPairUpTo50(2,9);ans=a*b;
+    text='Ако је '+a+' × '+b+' = '+ans+', колико је '+b+' × '+a+'?';
+    ctx='Само смо заменили места чиниоцима.';
+    break;
+  }
+  case'mulMissing':{
+    [a,b]=mulPairUpTo50(2,9);ans=b;
+    text=a+' × □ = '+(a*b);
+    ctx='Који чинилац недостаје?';
+    break;
+  }
+  case'mulMix50':case'mulMix':{
+    [a,b]=mulPairUpTo50(2,10);ans=a*b;
+    if(Math.random()<.5)[a,b]=[b,a];
+    text=a+' × '+b+' = ?';
+    ctx='Мешовита таблица — производ је највише 50.';
+    break;
+  }
   case'divIntro':b=r(2,5);ans=r(1,8);a=b*ans;text=a+' ÷ '+b+' = ?';ctx='Подели на једнаке делове.';break;
   case'div25':b=pick([2,5]);ans=r(1,10);a=b*ans;text=a+' ÷ '+b+' = ?';break;
   case'div34':b=pick([3,4]);ans=r(1,10);a=b*ans;text=a+' ÷ '+b+' = ?';break;
@@ -170,7 +213,7 @@ function gen(type){
   case'sym':ans=1;text='Колико оса симетрије има типичан правоугаоник који није квадрат?';ctx='Унеси број.';break;
   case'time':a=r(1,11);b=pick([1,2,3]);ans=(a+b)%12||12;text='Сада је '+a+':00. Колико ће бити за '+b+' h?';break;
   case'money':a=r(2,8)*10;b=r(1,a/10-1)*10;ans=a-b;text='Имаш '+a+' дин, потрошиш '+b+' дин.';ctx='Колико динара остаје?';break;
-  case'final':return gen(pick(['addCarry','subBorrow','mulMix','divIntro','frac','time','money']));
+  case'final':return gen(pick(['addCarry','subBorrow','mulMix50','divIntro','frac','time','money']));
   case'romanSymbols':{
     let pair=pick([['I','1'],['V','5'],['X','10'],['L','50'],['C','100']]);
     let pool=['1','5','10','50','100'].filter(x=>x!==pair[1]);
